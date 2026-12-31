@@ -143,18 +143,17 @@
         
     
         function geo_json_4fdf60e4f4d3e36244122cd3438b04a4_styler(feature) {
-            switch(feature.id) {
-                case "0": case "2": case "3": case "6": case "7": case "8": case "9": case "10": case "11": case "12": case "13": case "14": case "15": case "16": case "17": case "18": case "19": case "20": case "21": case "22": case "23": case "24": case "25": case "26": case "27": case "28": case "29": case "30": case "31": case "32": case "33": case "34": case "35": case "36": case "37": case "38": case "39": case "40": case "41": case "42": case "43": case "44": case "45": case "46": case "47": case "48": case "50": case "51": case "52": case "53": case "54": case "55": case "56": case "57": case "58": case "59": case "60": case "61": case "62": case "63": case "64": case "65": case "66": case "67": case "68": case "69": case "70": case "71": case "72": case "73": case "74": case "75": case "76": case "77": case "78": case "79": case "80": case "81": case "82": case "83": case "84": case "85": case "86": case "87": case "88": case "89": case "90": case "91": case "92": case "93": case "94": case "95": case "96": case "97": case "98": case "99": case "100": case "101": case "102": case "103": case "104": case "105": case "106": case "107": case "108": case "109": case "110": case "111": case "112": case "113": case "114": case "115": case "116": case "117": case "118": case "119": case "120": case "121": case "122": case "123": case "124": case "125": case "126": case "127": case "128": case "129": case "130": case "131": case "132": case "133": case "134": case "135": case "136": case "137": case "138": case "139": case "140": case "141": case "142": case "143": case "144": case "145": case "146": case "147": case "148": case "149": case "151": case "152": case "155": case "158": case "159": case "160": case "161": case "162": case "163": case "164": case "165": case "166": case "167": case "168": case "169": case "170": case "171": case "172": case "173": case "174": case "175": case "176": case "177": case "178": case "179": case "180": case "181": case "182": case "183": case "184": case "185": case "186": case "187": case "188": case "189": case "190": case "191": case "192": case "193": case "194": case "195": case "196": case "197": case "198": case "199": case "200": case "201": case "202": case "203": case "204": case "205": case "206": case "207": case "208": case "209": case "210": case "211": case "212": case "213": case "214": case "215": case "216": case "217": case "218": case "219": case "220": case "221": case "222": case "223": case "224": case "225": case "226": case "227": case "228": case "229": case "230": case "232": case "233": case "234": case "236": case "237": case "238": case "239": case "240": case "241": case "244": case "245": case "246": case "247": case "248": case "249": case "250": case "251": case "252": case "253": case "254": case "255": case "256": case "257": case "258": case "259": case "260": case "261": case "262": case "263": case "264": case "265": case "266": case "267": case "268": case "269": case "270": case "271": case "272": case "273": case "274": case "275": case "276": case "277": case "278": case "279": case "280": case "281": case "282": case "283": case "284": case "285": case "286": case "287": case "288": case "289": case "291": case "292": case "294": case "295": case "296": case "297": case "298": case "299": case "300": case "301": case "302": case "303": case "304": case "305": case "306": case "307": case "308": case "309": case "310": case "311": case "312": case "313": case "314": case "315": case "316": case "317": case "318": case "319": case "320": case "321": case "322": case "323": case "324": case "325": case "326": case "327": case "328": case "329": case "330": case "331": case "332": case "333": case "334": 
-                    return {"color": "black", "fillColor": "#ffffb2", "fillOpacity": 0.6, "opacity": 0.2, "weight": 1};
-                case "1": case "4": case "49": case "154": case "156": case "157": case "242": case "243": case "290": case "293": 
-                    return {"color": "black", "fillColor": "#fed976", "fillOpacity": 0.6, "opacity": 0.2, "weight": 1};
-                case "150": case "153": 
-                    return {"color": "black", "fillColor": "#feb24c", "fillOpacity": 0.6, "opacity": 0.2, "weight": 1};
-                case "235": 
-                    return {"color": "black", "fillColor": "#bd0026", "fillOpacity": 0.6, "opacity": 0.2, "weight": 1};
-                default:
-                    return {"color": "black", "fillColor": "#fd8d3c", "fillOpacity": 0.6, "opacity": 0.2, "weight": 1};
-            }
+            var v = (feature && feature.properties && feature.properties.businesses_per_1k != null)
+                ? Number(feature.properties.businesses_per_1k)
+                : 0;
+            var fill;
+            if (v === 0) fill = "#ffffb2";
+            else if (v < 0.5) fill = "#fed976";
+            else if (v < 1.5) fill = "#feb24c";
+            else if (v < 3.0) fill = "#fd8d3c";
+            else if (v < 6.0) fill = "#f03b20";
+            else fill = "#bd0026";
+            return {"color": "black", "fillColor": fill, "fillOpacity": 0.6, "opacity": 0.2, "weight": 1};
         }
 
         function geo_json_4fdf60e4f4d3e36244122cd3438b04a4_onEachFeature(feature, layer) {
@@ -181,57 +180,7 @@
             geo_json_4fdf60e4f4d3e36244122cd3438b04a4.addTo(choropleth_84edc3c83993672b3c388c354e29f506);
         
     
-    var color_map_2388e112c3903e9e8f48cffd5700053f = {};
-
-    
-    color_map_2388e112c3903e9e8f48cffd5700053f.color = d3.scale.threshold()
-              .domain([0.0, 0.07700318985713983, 0.15400637971427966, 0.2310095695714195, 0.3080127594285593, 0.38501594928569915, 0.462019139142839, 0.5390223289999788, 0.6160255188571186, 0.6930287087142585, 0.7700318985713983, 0.8470350884285383, 0.924038278285678, 1.001041468142818, 1.0780446579999576, 1.1550478478570974, 1.2320510377142373, 1.3090542275713772, 1.386057417428517, 1.463060607285657, 1.5400637971427966, 1.6170669869999366, 1.6940701768570765, 1.7710733667142162, 1.848076556571356, 1.9250797464284959, 2.002082936285636, 2.0790861261427755, 2.1560893159999153, 2.233092505857055, 2.3100956957141947, 2.387098885571335, 2.4641020754284746, 2.5411052652856143, 2.6181084551427545, 2.695111644999894, 2.772114834857034, 2.849118024714174, 2.926121214571314, 3.0031244044284535, 3.0801275942855932, 3.1571307841427334, 3.234133973999873, 3.311137163857013, 3.388140353714153, 3.4651435435712927, 3.5421467334284324, 3.619149923285572, 3.696153113142712, 3.7731563029998516, 3.8501594928569918, 3.9271626827141315, 4.004165872571272, 4.081169062428412, 4.158172252285551, 4.235175442142691, 4.3121786319998305, 4.38918182185697, 4.46618501171411, 4.54318820157125, 4.620191391428389, 4.69719458128553, 4.77419777114267, 4.851200960999809, 4.928204150856949, 5.005207340714089, 5.082210530571229, 5.159213720428369, 5.236216910285509, 5.313220100142648, 5.390223289999788, 5.467226479856929, 5.544229669714068, 5.621232859571208, 5.698236049428348, 5.775239239285487, 5.852242429142628, 5.929245618999768, 6.006248808856907, 6.083251998714047, 6.1602551885711865, 6.237258378428327, 6.314261568285467, 6.391264758142606, 6.468267947999746, 6.545271137856886, 6.622274327714026, 6.699277517571166, 6.776280707428306, 6.853283897285445, 6.9302870871425855, 7.007290276999726, 7.084293466856865, 7.161296656714004, 7.238299846571144, 7.315303036428284, 7.392306226285424, 7.469309416142564, 7.546312605999703, 7.623315795856843, 7.7003189857139835, 7.777322175571123, 7.854325365428263, 7.931328555285403, 8.008331745142543, 8.085334934999683, 8.162338124856824, 8.239341314713963, 8.316344504571102, 8.393347694428243, 8.470350884285383, 8.54735407414252, 8.624357263999661, 8.7013604538568, 8.77836364371394, 8.85536683357108, 8.93237002342822, 9.00937321328536, 9.0863764031425, 9.16337959299964, 9.240382782856779, 9.31738597271392, 9.39438916257106, 9.471392352428198, 9.54839554228534, 9.625398732142479, 9.702401921999618, 9.779405111856759, 9.856408301713898, 9.933411491571038, 10.010414681428179, 10.087417871285318, 10.164421061142457, 10.241424250999598, 10.318427440856738, 10.395430630713877, 10.472433820571018, 10.549437010428157, 10.626440200285296, 10.703443390142438, 10.780446579999577, 10.857449769856716, 10.934452959713857, 11.011456149570996, 11.088459339428136, 11.165462529285277, 11.242465719142416, 11.319468908999555, 11.396472098856696, 11.473475288713836, 11.550478478570975, 11.627481668428116, 11.704484858285255, 11.781488048142394, 11.858491237999536, 11.935494427856675, 12.012497617713814, 12.089500807570955, 12.166503997428094, 12.243507187285234, 12.320510377142373, 12.397513566999514, 12.474516756856653, 12.551519946713793, 12.628523136570934, 12.705526326428073, 12.782529516285212, 12.859532706142353, 12.936535895999492, 13.013539085856632, 13.090542275713773, 13.167545465570912, 13.244548655428051, 13.321551845285192, 13.398555035142332, 13.475558224999471, 13.552561414856612, 13.629564604713751, 13.70656779457089, 13.783570984428032, 13.860574174285171, 13.93757736414231, 14.014580553999451, 14.09158374385659, 14.16858693371373, 14.24559012357087, 14.322593313428008, 14.399596503285148, 14.476599693142289, 14.553602882999428, 14.630606072856567, 14.707609262713708, 14.784612452570848, 14.861615642427987, 14.938618832285128, 15.015622022142267, 15.092625211999406, 15.169628401856547, 15.246631591713687, 15.323634781570826, 15.400637971427967, 15.477641161285106, 15.554644351142246, 15.631647540999387, 15.708650730856526, 15.785653920713665, 15.862657110570806, 15.939660300427946, 16.016663490285087, 16.093666680142228, 16.170669869999365, 16.247673059856506, 16.324676249713647, 16.401679439570785, 16.478682629427926, 16.555685819285063, 16.632689009142204, 16.709692198999345, 16.786695388856486, 16.863698578713624, 16.940701768570765, 17.017704958427903, 17.09470814828504, 17.171711338142185, 17.248714527999322, 17.325717717856463, 17.4027209077136, 17.47972409757074, 17.55672728742788, 17.633730477285024, 17.71073366714216, 17.787736856999302, 17.86474004685644, 17.94174323671358, 18.01874642657072, 18.095749616427863, 18.172752806285, 18.24975599614214, 18.32675918599928, 18.40376237585642, 18.480765565713558, 18.557768755570702, 18.63477194542784, 18.71177513528498, 18.78877832514212, 18.86578151499926, 18.942784704856397, 19.01978789471354, 19.09679108457068, 19.17379427442782, 19.250797464284958, 19.3278006541421, 19.404803843999236, 19.48180703385638, 19.558810223713518, 19.63581341357066, 19.712816603427797, 19.789819793284938, 19.866822983142075, 19.943826172999216, 20.020829362856357, 20.0978325527135, 20.174835742570636, 20.251838932427777, 20.328842122284914, 20.405845312142056, 20.482848501999197, 20.559851691856338, 20.636854881713475, 20.713858071570616, 20.790861261427754, 20.867864451284895, 20.944867641142036, 21.021870830999177, 21.098874020856314, 21.175877210713455, 21.252880400570593, 21.329883590427734, 21.406886780284875, 21.483889970142016, 21.560893159999154, 21.637896349856295, 21.714899539713432, 21.791902729570573, 21.868905919427714, 21.945909109284855, 22.022912299141993, 22.099915488999134, 22.17691867885627, 22.253921868713412, 22.330925058570553, 22.407928248427694, 22.484931438284832, 22.561934628141973, 22.63893781799911, 22.715941007856248, 22.792944197713393, 22.869947387570534, 22.94695057742767, 23.02395376728481, 23.10095695714195, 23.177960146999087, 23.254963336856232, 23.33196652671337, 23.40896971657051, 23.485972906427648, 23.56297609628479, 23.639979286141926, 23.71698247599907, 23.79398566585621, 23.87098885571335, 23.947992045570487, 24.024995235427628, 24.101998425284766, 24.17900161514191, 24.256004804999048, 24.33300799485619, 24.410011184713326, 24.487014374570467, 24.564017564427605, 24.641020754284746, 24.718023944141887, 24.795027133999028, 24.872030323856166, 24.949033513713307, 25.026036703570444, 25.103039893427585, 25.180043083284726, 25.257046273141867, 25.334049462999005, 25.411052652856146, 25.488055842713283, 25.565059032570424, 25.642062222427565, 25.719065412284706, 25.796068602141844, 25.873071791998985, 25.950074981856122, 26.027078171713264, 26.104081361570405, 26.181084551427546, 26.258087741284683, 26.335090931141824, 26.41209412099896, 26.489097310856103, 26.566100500713244, 26.643103690570385, 26.720106880427522, 26.797110070284663, 26.8741132601418, 26.951116449998942, 27.028119639856083, 27.105122829713224, 27.18212601957036, 27.259129209427503, 27.33613239928464, 27.41313558914178, 27.490138778998922, 27.567141968856063, 27.6441451587132, 27.721148348570342, 27.79815153842748, 27.87515472828462, 27.95215791814176, 28.029161107998902, 28.10616429785604, 28.18316748771318, 28.26017067757032, 28.33717386742746, 28.4141770572846, 28.49118024714174, 28.56818343699888, 28.645186626856017, 28.722189816713158, 28.799193006570295, 28.87619619642744, 28.953199386284577, 29.03020257614172, 29.107205765998856, 29.184208955855997, 29.261212145713134, 29.33821533557028, 29.415218525427417, 29.492221715284558, 29.569224905141695, 29.646228094998836, 29.723231284855974, 29.800234474713115, 29.877237664570256, 29.954240854427397, 30.031244044284534, 30.108247234141675, 30.185250423998813, 30.262253613855954, 30.339256803713095, 30.416259993570236, 30.493263183427374, 30.570266373284515, 30.647269563141652, 30.724272752998793, 30.801275942855934, 30.878279132713075, 30.955282322570213, 31.032285512427354, 31.10928870228449, 31.186291892141632, 31.263295081998773, 31.340298271855914, 31.417301461713052, 31.494304651570193, 31.57130784142733, 31.64831103128447, 31.725314221141613, 31.802317410998754, 31.87932060085589, 31.956323790713032, 32.03332698057017, 32.11033017042731, 32.187333360284455, 32.26433655014159, 32.34133973999873, 32.41834292985587, 32.49534611971301, 32.57234930957015, 32.649352499427295, 32.72635568928443, 32.80335887914157, 32.88036206899871, 32.95736525885585, 33.03436844871299, 33.11137163857013, 33.188374828427264, 33.26537801828441, 33.34238120814155, 33.41938439799869, 33.49638758785583, 33.57339077771297, 33.65039396757011, 33.72739715742725, 33.804400347284385, 33.88140353714153, 33.95840672699867, 34.035409916855805, 34.11241310671294, 34.18941629657008, 34.26641948642723, 34.34342267628437, 34.42042586614151, 34.497429055998644, 34.57443224585579, 34.651435435712926, 34.728438625570064, 34.8054418154272, 34.882445005284346, 34.95944819514148, 35.03645138499862, 35.11345457485576, 35.1904577647129, 35.26746095457005, 35.344464144427185, 35.42146733428432, 35.49847052414147, 35.575473713998605, 35.65247690385574, 35.72948009371288, 35.806483283570024, 35.88348647342716, 35.9604896632843, 36.03749285314144, 36.11449604299858, 36.191499232855726, 36.268502422712864, 36.34550561257, 36.422508802427146, 36.49951199228428, 36.57651518214142, 36.65351837199856, 36.7305215618557, 36.80752475171284, 36.88452794156998, 36.961531131427115, 37.03853432128426, 37.115537511141405, 37.19254070099854, 37.26954389085568, 37.346547080712824, 37.42355027056996, 37.5005534604271, 37.57755665028424, 37.65455984014138, 37.73156302999852, 37.808566219855656, 37.885569409712794, 37.96257259956994, 38.03957578942708, 38.11657897928422, 38.19358216914136, 38.2705853589985, 38.34758854885564, 38.42459173871278])
-              .range(['#ffffb2ff', '#ffffb2ff', '#ffffb2ff', '#ffffb2ff', '#ffffb2ff', '#ffffb2ff', '#ffffb2ff', '#ffffb2ff', '#ffffb2ff', '#ffffb2ff', '#ffffb2ff', '#ffffb2ff', '#ffffb2ff', '#ffffb2ff', '#ffffb2ff', '#ffffb2ff', '#ffffb2ff', '#ffffb2ff', '#ffffb2ff', '#ffffb2ff', '#ffffb2ff', '#ffffb2ff', '#ffffb2ff', '#ffffb2ff', '#ffffb2ff', '#ffffb2ff', '#ffffb2ff', '#ffffb2ff', '#ffffb2ff', '#ffffb2ff', '#ffffb2ff', '#ffffb2ff', '#ffffb2ff', '#ffffb2ff', '#ffffb2ff', '#ffffb2ff', '#ffffb2ff', '#ffffb2ff', '#ffffb2ff', '#ffffb2ff', '#ffffb2ff', '#ffffb2ff', '#ffffb2ff', '#ffffb2ff', '#ffffb2ff', '#ffffb2ff', '#ffffb2ff', '#ffffb2ff', '#ffffb2ff', '#ffffb2ff', '#ffffb2ff', '#ffffb2ff', '#ffffb2ff', '#ffffb2ff', '#ffffb2ff', '#ffffb2ff', '#ffffb2ff', '#ffffb2ff', '#ffffb2ff', '#ffffb2ff', '#ffffb2ff', '#ffffb2ff', '#ffffb2ff', '#ffffb2ff', '#ffffb2ff', '#ffffb2ff', '#ffffb2ff', '#ffffb2ff', '#ffffb2ff', '#ffffb2ff', '#ffffb2ff', '#ffffb2ff', '#ffffb2ff', '#ffffb2ff', '#ffffb2ff', '#ffffb2ff', '#ffffb2ff', '#ffffb2ff', '#ffffb2ff', '#ffffb2ff', '#ffffb2ff', '#ffffb2ff', '#ffffb2ff', '#ffffb2ff', '#fed976ff', '#fed976ff', '#fed976ff', '#fed976ff', '#fed976ff', '#fed976ff', '#fed976ff', '#fed976ff', '#fed976ff', '#fed976ff', '#fed976ff', '#fed976ff', '#fed976ff', '#fed976ff', '#fed976ff', '#fed976ff', '#fed976ff', '#fed976ff', '#fed976ff', '#fed976ff', '#fed976ff', '#fed976ff', '#fed976ff', '#fed976ff', '#fed976ff', '#fed976ff', '#fed976ff', '#fed976ff', '#fed976ff', '#fed976ff', '#fed976ff', '#fed976ff', '#fed976ff', '#fed976ff', '#fed976ff', '#fed976ff', '#fed976ff', '#fed976ff', '#fed976ff', '#fed976ff', '#fed976ff', '#fed976ff', '#fed976ff', '#fed976ff', '#fed976ff', '#fed976ff', '#fed976ff', '#fed976ff', '#fed976ff', '#fed976ff', '#fed976ff', '#fed976ff', '#fed976ff', '#fed976ff', '#fed976ff', '#fed976ff', '#fed976ff', '#fed976ff', '#fed976ff', '#fed976ff', '#fed976ff', '#fed976ff', '#fed976ff', '#fed976ff', '#fed976ff', '#fed976ff', '#fed976ff', '#fed976ff', '#fed976ff', '#fed976ff', '#fed976ff', '#fed976ff', '#fed976ff', '#fed976ff', '#fed976ff', '#fed976ff', '#fed976ff', '#fed976ff', '#fed976ff', '#fed976ff', '#fed976ff', '#fed976ff', '#fed976ff', '#feb24cff', '#feb24cff', '#feb24cff', '#feb24cff', '#feb24cff', '#feb24cff', '#feb24cff', '#feb24cff', '#feb24cff', '#feb24cff', '#feb24cff', '#feb24cff', '#feb24cff', '#feb24cff', '#feb24cff', '#feb24cff', '#feb24cff', '#feb24cff', '#feb24cff', '#feb24cff', '#feb24cff', '#feb24cff', '#feb24cff', '#feb24cff', '#feb24cff', '#feb24cff', '#feb24cff', '#feb24cff', '#feb24cff', '#feb24cff', '#feb24cff', '#feb24cff', '#feb24cff', '#feb24cff', '#feb24cff', '#feb24cff', '#feb24cff', '#feb24cff', '#feb24cff', '#feb24cff', '#feb24cff', '#feb24cff', '#feb24cff', '#feb24cff', '#feb24cff', '#feb24cff', '#feb24cff', '#feb24cff', '#feb24cff', '#feb24cff', '#feb24cff', '#feb24cff', '#feb24cff', '#feb24cff', '#feb24cff', '#feb24cff', '#feb24cff', '#feb24cff', '#feb24cff', '#feb24cff', '#feb24cff', '#feb24cff', '#feb24cff', '#feb24cff', '#feb24cff', '#feb24cff', '#feb24cff', '#feb24cff', '#feb24cff', '#feb24cff', '#feb24cff', '#feb24cff', '#feb24cff', '#feb24cff', '#feb24cff', '#feb24cff', '#feb24cff', '#feb24cff', '#feb24cff', '#feb24cff', '#feb24cff', '#feb24cff', '#feb24cff', '#fd8d3cff', '#fd8d3cff', '#fd8d3cff', '#fd8d3cff', '#fd8d3cff', '#fd8d3cff', '#fd8d3cff', '#fd8d3cff', '#fd8d3cff', '#fd8d3cff', '#fd8d3cff', '#fd8d3cff', '#fd8d3cff', '#fd8d3cff', '#fd8d3cff', '#fd8d3cff', '#fd8d3cff', '#fd8d3cff', '#fd8d3cff', '#fd8d3cff', '#fd8d3cff', '#fd8d3cff', '#fd8d3cff', '#fd8d3cff', '#fd8d3cff', '#fd8d3cff', '#fd8d3cff', '#fd8d3cff', '#fd8d3cff', '#fd8d3cff', '#fd8d3cff', '#fd8d3cff', '#fd8d3cff', '#fd8d3cff', '#fd8d3cff', '#fd8d3cff', '#fd8d3cff', '#fd8d3cff', '#fd8d3cff', '#fd8d3cff', '#fd8d3cff', '#fd8d3cff', '#fd8d3cff', '#fd8d3cff', '#fd8d3cff', '#fd8d3cff', '#fd8d3cff', '#fd8d3cff', '#fd8d3cff', '#fd8d3cff', '#fd8d3cff', '#fd8d3cff', '#fd8d3cff', '#fd8d3cff', '#fd8d3cff', '#fd8d3cff', '#fd8d3cff', '#fd8d3cff', '#fd8d3cff', '#fd8d3cff', '#fd8d3cff', '#fd8d3cff', '#fd8d3cff', '#fd8d3cff', '#fd8d3cff', '#fd8d3cff', '#fd8d3cff', '#fd8d3cff', '#fd8d3cff', '#fd8d3cff', '#fd8d3cff', '#fd8d3cff', '#fd8d3cff', '#fd8d3cff', '#fd8d3cff', '#fd8d3cff', '#fd8d3cff', '#fd8d3cff', '#fd8d3cff', '#fd8d3cff', '#fd8d3cff', '#fd8d3cff', '#fd8d3cff', '#f03b20ff', '#f03b20ff', '#f03b20ff', '#f03b20ff', '#f03b20ff', '#f03b20ff', '#f03b20ff', '#f03b20ff', '#f03b20ff', '#f03b20ff', '#f03b20ff', '#f03b20ff', '#f03b20ff', '#f03b20ff', '#f03b20ff', '#f03b20ff', '#f03b20ff', '#f03b20ff', '#f03b20ff', '#f03b20ff', '#f03b20ff', '#f03b20ff', '#f03b20ff', '#f03b20ff', '#f03b20ff', '#f03b20ff', '#f03b20ff', '#f03b20ff', '#f03b20ff', '#f03b20ff', '#f03b20ff', '#f03b20ff', '#f03b20ff', '#f03b20ff', '#f03b20ff', '#f03b20ff', '#f03b20ff', '#f03b20ff', '#f03b20ff', '#f03b20ff', '#f03b20ff', '#f03b20ff', '#f03b20ff', '#f03b20ff', '#f03b20ff', '#f03b20ff', '#f03b20ff', '#f03b20ff', '#f03b20ff', '#f03b20ff', '#f03b20ff', '#f03b20ff', '#f03b20ff', '#f03b20ff', '#f03b20ff', '#f03b20ff', '#f03b20ff', '#f03b20ff', '#f03b20ff', '#f03b20ff', '#f03b20ff', '#f03b20ff', '#f03b20ff', '#f03b20ff', '#f03b20ff', '#f03b20ff', '#f03b20ff', '#f03b20ff', '#f03b20ff', '#f03b20ff', '#f03b20ff', '#f03b20ff', '#f03b20ff', '#f03b20ff', '#f03b20ff', '#f03b20ff', '#f03b20ff', '#f03b20ff', '#f03b20ff', '#f03b20ff', '#f03b20ff', '#f03b20ff', '#f03b20ff', '#bd0026ff', '#bd0026ff', '#bd0026ff', '#bd0026ff', '#bd0026ff', '#bd0026ff', '#bd0026ff', '#bd0026ff', '#bd0026ff', '#bd0026ff', '#bd0026ff', '#bd0026ff', '#bd0026ff', '#bd0026ff', '#bd0026ff', '#bd0026ff', '#bd0026ff', '#bd0026ff', '#bd0026ff', '#bd0026ff', '#bd0026ff', '#bd0026ff', '#bd0026ff', '#bd0026ff', '#bd0026ff', '#bd0026ff', '#bd0026ff', '#bd0026ff', '#bd0026ff', '#bd0026ff', '#bd0026ff', '#bd0026ff', '#bd0026ff', '#bd0026ff', '#bd0026ff', '#bd0026ff', '#bd0026ff', '#bd0026ff', '#bd0026ff', '#bd0026ff', '#bd0026ff', '#bd0026ff', '#bd0026ff', '#bd0026ff', '#bd0026ff', '#bd0026ff', '#bd0026ff', '#bd0026ff', '#bd0026ff', '#bd0026ff', '#bd0026ff', '#bd0026ff', '#bd0026ff', '#bd0026ff', '#bd0026ff', '#bd0026ff', '#bd0026ff', '#bd0026ff', '#bd0026ff', '#bd0026ff', '#bd0026ff', '#bd0026ff', '#bd0026ff', '#bd0026ff', '#bd0026ff', '#bd0026ff', '#bd0026ff', '#bd0026ff', '#bd0026ff', '#bd0026ff', '#bd0026ff', '#bd0026ff', '#bd0026ff', '#bd0026ff', '#bd0026ff', '#bd0026ff', '#bd0026ff', '#bd0026ff', '#bd0026ff', '#bd0026ff', '#bd0026ff', '#bd0026ff', '#bd0026ff', '#bd0026ff']);
-    
-
-    color_map_2388e112c3903e9e8f48cffd5700053f.x = d3.scale.linear()
-              .domain([0.0, 38.42459173871278])
-              .range([0, 450 - 50]);
-
-    color_map_2388e112c3903e9e8f48cffd5700053f.legend = L.control({position: 'topright'});
-    color_map_2388e112c3903e9e8f48cffd5700053f.legend.onAdd = function (map) {var div = L.DomUtil.create('div', 'legend'); return div};
-    color_map_2388e112c3903e9e8f48cffd5700053f.legend.addTo(map_b97db2c9a1f54676437b1b1d2f51eae7);
-
-    color_map_2388e112c3903e9e8f48cffd5700053f.xAxis = d3.svg.axis()
-        .scale(color_map_2388e112c3903e9e8f48cffd5700053f.x)
-        .orient("top")
-        .tickSize(1)
-        .tickValues([0.0, 6.404098623118796, 12.808197246237592, 19.21229586935639, 25.616394492475184, 32.02049311559398, 38.42459173871278]);
-
-    color_map_2388e112c3903e9e8f48cffd5700053f.svg = d3.select(".legend.leaflet-control").append("svg")
-        .attr("id", 'legend')
-        .attr("width", 450)
-        .attr("height", 40);
-
-    color_map_2388e112c3903e9e8f48cffd5700053f.g = color_map_2388e112c3903e9e8f48cffd5700053f.svg.append("g")
-        .attr("class", "key")
-        .attr("fill", "black")
-        .attr("transform", "translate(25,16)");
-
-    color_map_2388e112c3903e9e8f48cffd5700053f.g.selectAll("rect")
-        .data(color_map_2388e112c3903e9e8f48cffd5700053f.color.range().map(function(d, i) {
-          return {
-            x0: i ? color_map_2388e112c3903e9e8f48cffd5700053f.x(color_map_2388e112c3903e9e8f48cffd5700053f.color.domain()[i - 1]) : color_map_2388e112c3903e9e8f48cffd5700053f.x.range()[0],
-            x1: i < color_map_2388e112c3903e9e8f48cffd5700053f.color.domain().length ? color_map_2388e112c3903e9e8f48cffd5700053f.x(color_map_2388e112c3903e9e8f48cffd5700053f.color.domain()[i]) : color_map_2388e112c3903e9e8f48cffd5700053f.x.range()[1],
-            z: d
-          };
-        }))
-      .enter().append("rect")
-        .attr("height", 40 - 30)
-        .attr("x", function(d) { return d.x0; })
-        .attr("width", function(d) { return d.x1 - d.x0; })
-        .style("fill", function(d) { return d.z; });
-
-    color_map_2388e112c3903e9e8f48cffd5700053f.g.call(color_map_2388e112c3903e9e8f48cffd5700053f.xAxis).append("text")
-        .attr("class", "caption")
-        .attr("y", 21)
-        .attr("fill", "black")
-        .text("");
+    // Old linear 0-38 colorbar removed
     
             choropleth_84edc3c83993672b3c388c354e29f506.addTo(map_b97db2c9a1f54676437b1b1d2f51eae7);
         
@@ -354,4 +303,62 @@
             geo_json_c458c1a5560643424f1d20bfff1d398d.addTo(map_b97db2c9a1f54676437b1b1d2f51eae7);
         
 </script>
+<style>
+  .saturation-legend {
+    position: fixed;
+    bottom: 24px;
+    left: 16px;
+    z-index: 1000;
+    width: 268px;
+    max-width: calc(100vw - 32px);
+    padding: 12px 14px;
+    border-radius: 10px;
+    background: rgba(18, 22, 28, 0.90);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+    color: #f1f5f9;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    font-size: 12px;
+    line-height: 1.4;
+  }
+  .saturation-legend .sl-title { font-size: 13px; font-weight: 700; color: #fff; margin: 0 0 2px; }
+  .saturation-legend .sl-subtitle { font-size: 11px; color: #cbd5e1; margin: 0 0 9px; }
+  .saturation-legend .sl-bar {
+    height: 10px;
+    border-radius: 5px;
+    background: linear-gradient(to right,
+      #ffffb2 0%, #ffffb2 16.6%,
+      #fed976 16.6%, #fed976 33.3%,
+      #feb24c 33.3%, #feb24c 50%,
+      #fd8d3c 50%, #fd8d3c 66.6%,
+      #f03b20 66.6%, #f03b20 83.3%,
+      #bd0026 83.3%, #bd0026 100%);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+  }
+  .saturation-legend .sl-ends { display: flex; justify-content: space-between; font-size: 10px; color: #cbd5e1; margin: 3px 0 9px; }
+  .saturation-legend .sl-rows { display: flex; flex-direction: column; gap: 4px; margin-bottom: 8px; }
+  .saturation-legend .sl-row { display: flex; align-items: center; gap: 7px; font-size: 11px; }
+  .saturation-legend .sl-swatch { width: 13px; height: 13px; border-radius: 3px; flex-shrink: 0; border: 1px solid rgba(0,0,0,0.35); opacity: 0.85; }
+  .saturation-legend .sl-range { font-variant-numeric: tabular-nums; font-weight: 600; color: #f8fafc; min-width: 64px; }
+  .saturation-legend .sl-label { color: #cbd5e1; }
+  .saturation-legend .sl-count { margin-left: auto; color: #94a3b8; font-variant-numeric: tabular-nums; font-size: 10.5px; }
+  .saturation-legend .sl-note { font-size: 10.5px; color: #94a3b8; border-top: 1px solid rgba(255,255,255,0.12); padding-top: 6px; margin: 0; }
+</style>
+<div class="saturation-legend" role="region" aria-label="Market Saturation Legend">
+  <div class="sl-title">Market Saturation</div>
+  <div class="sl-subtitle">Businesses per 1,000 residents (capped at 6+)</div>
+  <div class="sl-bar" aria-hidden="true"></div>
+  <div class="sl-ends"><span>0 · None</span><span>1.5 · Moderate</span><span>6+ · Saturated</span></div>
+  <div class="sl-rows">
+    <div class="sl-row"><span class="sl-swatch" style="background:#ffffb2"></span><span class="sl-range">0</span><span class="sl-label">None (Opportunity)</span><span class="sl-count">176</span></div>
+    <div class="sl-row"><span class="sl-swatch" style="background:#fed976"></span><span class="sl-range">0.01 – 0.5</span><span class="sl-label">Very Low</span><span class="sl-count">34</span></div>
+    <div class="sl-row"><span class="sl-swatch" style="background:#feb24c"></span><span class="sl-range">0.5 – 1.5</span><span class="sl-label">Low–Moderate</span><span class="sl-count">44</span></div>
+    <div class="sl-row"><span class="sl-swatch" style="background:#fd8d3c"></span><span class="sl-range">1.5 – 3.0</span><span class="sl-label">Moderate</span><span class="sl-count">44</span></div>
+    <div class="sl-row"><span class="sl-swatch" style="background:#f03b20"></span><span class="sl-range">3.0 – 6.0</span><span class="sl-label">High</span><span class="sl-count">20</span></div>
+    <div class="sl-row"><span class="sl-swatch" style="background:#bd0026"></span><span class="sl-range">6.0+</span><span class="sl-label">Very Saturated</span><span class="sl-count">17</span></div>
+  </div>
+  <p class="sl-note">Scale capped near the 95th percentile (max 38.4). Lower values indicate fewer businesses per resident.</p>
+</div>
 </html>
