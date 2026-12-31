@@ -3,6 +3,7 @@
 <head>
     
     <meta http-equiv="content-type" content="text/html; charset=UTF-8" />
+    <title>Tampa Market Saturation Dashboard</title>
     <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.3/dist/leaflet.js"></script>
     <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.2.2/dist/js/bootstrap.bundle.min.js"></script>
@@ -25,6 +26,7 @@
                     top: 0.0%;
                 }
                 .leaflet-container { font-size: 1rem; }
+                .dark-tiles { filter: invert(100%) hue-rotate(180deg) brightness(95%) contrast(90%); }
             </style>
 
             <style>html, body {
@@ -96,14 +98,13 @@
         
     
             var tile_layer_42e8fc1210e8d12b71b30b6e8a316feb = L.tileLayer(
-                "https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png",
+                "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
                 {
   "minZoom": 0,
-  "maxZoom": 20,
-  "maxNativeZoom": 20,
+  "maxZoom": 19,
+  "maxNativeZoom": 19,
   "noWrap": false,
-  "attribution": "\u0026copy; \u003ca href=\"https://www.openstreetmap.org/copyright\"\u003eOpenStreetMap\u003c/a\u003e contributors \u0026copy; \u003ca href=\"https://carto.com/attributions\"\u003eCARTO\u003c/a\u003e",
-  "subdomains": "abcd",
+  "attribution": "\u0026copy; \u003ca href=\"https://www.openstreetmap.org/copyright\"\u003eOpenStreetMap\u003c/a\u003e contributors",
   "detectRetina": false,
   "tms": false,
   "opacity": 1,
@@ -116,14 +117,14 @@
         
     
             var tile_layer_e9f03d9c0455e03f71a5b87c8eaee7f2 = L.tileLayer(
-                "https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png",
+                "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
                 {
   "minZoom": 0,
-  "maxZoom": 20,
-  "maxNativeZoom": 20,
+  "maxZoom": 19,
+  "maxNativeZoom": 19,
   "noWrap": false,
-  "attribution": "\u0026copy; \u003ca href=\"https://www.openstreetmap.org/copyright\"\u003eOpenStreetMap\u003c/a\u003e contributors \u0026copy; \u003ca href=\"https://carto.com/attributions\"\u003eCARTO\u003c/a\u003e",
-  "subdomains": "abcd",
+  "attribution": "\u0026copy; \u003ca href=\"https://www.openstreetmap.org/copyright\"\u003eOpenStreetMap\u003c/a\u003e contributors",
+  "className": "dark-tiles",
   "detectRetina": false,
   "tms": false,
   "opacity": 1,
@@ -308,7 +309,7 @@
                 },
                 overlays :  {
                     "\ud83d\udcca Market Saturation Layer" : choropleth_84edc3c83993672b3c388c354e29f506,
-                    "macro_element_c458c1a5560643424f1d20bfff1d398d" : geo_json_c458c1a5560643424f1d20bfff1d398d,
+                    "Tract Details (Tooltips)" : geo_json_c458c1a5560643424f1d20bfff1d398d,
                 },
             };
             let layer_control_754950a57757d7f7f206ccdebc518133 = L.control.layers(
