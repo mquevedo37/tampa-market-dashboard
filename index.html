@@ -595,4 +595,251 @@
   })();
 </script>
 <!-- CATEGORY_FILTER_END -->
+
+<!-- UNDERSERVED_PANEL_START -->
+<style>
+  .underserved-wrap {
+    position: fixed;
+    top: 60px;
+    left: 56px;
+    z-index: 1001;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    font-size: 12px;
+    color: #f1f5f9;
+    max-width: calc(100vw - 72px);
+  }
+  .underserved-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 7px 12px;
+    border-radius: 10px;
+    background: rgba(18, 22, 28, 0.90);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+    color: #f8fafc;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    user-select: none;
+  }
+  .underserved-toggle:hover { border-color: #feb24c; }
+  .underserved-panel {
+    margin-top: 6px;
+    width: 288px;
+    max-width: calc(100vw - 72px);
+    border-radius: 10px;
+    background: rgba(18, 22, 28, 0.92);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    box-shadow: 0 8px 26px rgba(0, 0, 0, 0.45);
+    padding: 10px 12px;
+    display: none;
+  }
+  .underserved-panel.open { display: block; }
+  .up-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 7px; }
+  .up-title { font-size: 12.5px; font-weight: 700; color: #fff; }
+  .up-sub { font-size: 10.5px; color: #94a3b8; margin: 1px 0 0; }
+  .up-pills { display: flex; align-items: center; gap: 5px; margin-bottom: 8px; }
+  .up-pills-lbl { font-size: 10.5px; color: #94a3b8; margin-right: 2px; }
+  .up-pill {
+    background: rgba(255, 255, 255, 0.06);
+    color: #cbd5e1;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 999px;
+    padding: 2px 8px;
+    font-size: 10.5px;
+    cursor: pointer;
+  }
+  .up-pill:hover { border-color: #feb24c; color: #fff; }
+  .up-pill.active { background: #feb24c; color: #111827; border-color: #feb24c; font-weight: 700; }
+  .up-list { max-height: 270px; overflow-y: auto; display: flex; flex-direction: column; gap: 4px; padding-right: 2px; }
+  .up-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    text-align: left;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 7px;
+    padding: 6px 8px;
+    color: #e2e8f0;
+    cursor: pointer;
+  }
+  .up-row:hover { background: rgba(254, 178, 76, 0.14); border-color: rgba(254, 178, 76, 0.45); }
+  .up-rank { font-size: 10.5px; font-weight: 700; color: #fef08a; min-width: 22px; font-variant-numeric: tabular-nums; }
+  .up-info { flex: 1; min-width: 0; }
+  .up-name { font-size: 11.5px; font-weight: 600; color: #f8fafc; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .up-meta { font-size: 10px; color: #94a3b8; font-variant-numeric: tabular-nums; }
+  .up-score {
+    font-size: 11px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    padding: 2px 6px;
+    border-radius: 5px;
+    background: rgba(255, 255, 178, 0.14);
+    color: #fef08a;
+    white-space: nowrap;
+  }
+  .up-empty { font-size: 11px; color: #94a3b8; padding: 8px 4px; margin: 0; }
+</style>
+<div class="underserved-wrap" role="region" aria-label="Top Underserved Areas">
+  <button type="button" id="up-toggle" class="underserved-toggle" aria-expanded="false" aria-controls="up-panel">
+    <span id="up-caret">&#9656;</span>
+    <span>Top Opportunities</span>
+  </button>
+  <div id="up-panel" class="underserved-panel">
+    <div class="up-head">
+      <div>
+        <div class="up-title">Top 10 Underserved Tracts</div>
+        <div class="up-sub" id="up-sub">Lowest saturation &middot; highest population</div>
+      </div>
+    </div>
+    <div class="up-pills" role="group" aria-label="Minimum population">
+      <span class="up-pills-lbl">Min pop:</span>
+      <button type="button" class="up-pill active" data-pop="1000">1,000+</button>
+      <button type="button" class="up-pill" data-pop="2500">2,500+</button>
+      <button type="button" class="up-pill" data-pop="5000">5,000+</button>
+    </div>
+    <div id="up-list" class="up-list"></div>
+  </div>
+</div>
+<script>
+  (function() {
+    var mapObj = typeof map_b97db2c9a1f54676437b1b1d2f51eae7 !== "undefined" ? map_b97db2c9a1f54676437b1b1d2f51eae7 : null;
+    var choropleth = typeof geo_json_4fdf60e4f4d3e36244122cd3438b04a4 !== "undefined" ? geo_json_4fdf60e4f4d3e36244122cd3438b04a4 : null;
+    var minPop = 1000;
+    var highlightedLayer = null;
+    var highlightTimer = null;
+
+    var toggleBtn = document.getElementById("up-toggle");
+    var caret = document.getElementById("up-caret");
+    var panel = document.getElementById("up-panel");
+    var listEl = document.getElementById("up-list");
+    var subEl = document.getElementById("up-sub");
+    if (!toggleBtn || !panel || !listEl) return;
+
+    function setOpen(open) {
+      panel.classList.toggle("open", open);
+      toggleBtn.setAttribute("aria-expanded", open ? "true" : "false");
+      if (caret) caret.innerHTML = open ? "&#9662;" : "&#9656;";
+    }
+
+    toggleBtn.addEventListener("click", function() {
+      setOpen(!panel.classList.contains("open"));
+    });
+
+    function clearHighlight() {
+      if (highlightTimer) { clearTimeout(highlightTimer); highlightTimer = null; }
+      if (highlightedLayer && choropleth && typeof choropleth.resetStyle === "function") {
+        choropleth.resetStyle(highlightedLayer);
+      }
+      highlightedLayer = null;
+    }
+
+    function highlightAndFocus(item) {
+      clearHighlight();
+      if (mapObj && item.layer && typeof item.layer.getBounds === "function") {
+        mapObj.fitBounds(item.layer.getBounds(), { padding: [60, 60], maxZoom: 13 });
+      }
+      if (item.layer && typeof item.layer.setStyle === "function") {
+        item.layer.setStyle({ color: "#38bdf8", weight: 3.5, opacity: 1 });
+        if (typeof item.layer.bringToFront === "function") item.layer.bringToFront();
+        highlightedLayer = item.layer;
+        highlightTimer = setTimeout(clearHighlight, 3500);
+      }
+      if (typeof window.__showTractCard === "function") {
+        window.__showTractCard(item.feature);
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function renderList() {
+      var catKey = window.__activeCategory || "original";
+      var cats = window.CATEGORY_DATA || {};
+      var cat = cats[catKey];
+      if (!cat || !choropleth || typeof choropleth.eachLayer !== "function") return;
+
+      if (subEl) subEl.textContent = cat.label + " · min " + minPop.toLocaleString() + "+ residents";
+
+      var rows = [];
+      choropleth.eachLayer(function(l) {
+        if (!l.feature || !l.feature.properties) return;
+        var props = l.feature.properties;
+        var pop = Number(props.population || 0);
+        if (pop < minPop) return;
+        var gid = String(props.GEOID);
+        var rec = (cat.data && cat.data[gid]) ? cat.data[gid] : [0, 0];
+        rows.push({
+          gid: gid,
+          name: props.NAMELSAD || ("Tract " + gid),
+          pop: pop,
+          count: Number(rec[0] || 0),
+          score: Number(rec[1] || 0),
+          feature: l.feature,
+          layer: l
+        });
+      });
+
+      rows.sort(function(a, b) {
+        if (a.score !== b.score) return a.score - b.score;
+        return b.pop - a.pop;
+      });
+
+      var top = rows.slice(0, 10);
+      if (top.length === 0) {
+        listEl.innerHTML = '<p class="up-empty">No tracts meet the minimum population filter.</p>';
+        return;
+      }
+
+      listEl.innerHTML = top.map(function(it, idx) {
+        var scoreTxt = it.score === 0 ? "0/1k" : it.score.toFixed(2) + "/1k";
+        return '<button type="button" class="up-row" data-idx="' + idx + '">' +
+          '<span class="up-rank">#' + (idx + 1) + '</span>' +
+          '<span class="up-info">' +
+            '<span class="up-name">' + escapeHtml(it.name) + '</span><br>' +
+            '<span class="up-meta">Pop ' + it.pop.toLocaleString() + ' &middot; ' + it.count.toLocaleString() + ' found</span>' +
+          '</span>' +
+          '<span class="up-score">' + scoreTxt + '</span>' +
+        '</button>';
+      }).join("");
+
+      Array.prototype.forEach.call(listEl.querySelectorAll(".up-row"), function(btn) {
+        btn.addEventListener("click", function() {
+          var i = Number(btn.getAttribute("data-idx"));
+          if (top[i]) highlightAndFocus(top[i]);
+        });
+      });
+    }
+
+    Array.prototype.forEach.call(document.querySelectorAll(".up-pill"), function(pill) {
+      pill.addEventListener("click", function() {
+        minPop = Number(pill.getAttribute("data-pop")) || 1000;
+        Array.prototype.forEach.call(document.querySelectorAll(".up-pill"), function(p) {
+          p.classList.toggle("active", p === pill);
+        });
+        renderList();
+      });
+    });
+
+    var sel = document.getElementById("category-select");
+    if (sel) sel.addEventListener("change", function() { setTimeout(renderList, 0); });
+
+    renderList();
+    setOpen(window.innerWidth >= 1024 && window.innerHeight >= 760);
+  })();
+</script>
+<!-- UNDERSERVED_PANEL_END -->
 </html>
