@@ -219,6 +219,10 @@
     .pin-popup .leaflet-popup-close-button { color: #94a3b8 !important; }
     body.light-theme .pin-popup .leaflet-popup-content-wrapper, body.light-theme .pin-popup .leaflet-popup-tip { background: rgba(255,255,255,0.96) !important; color: #0f172a !important; border-color: rgba(15,23,42,0.16); box-shadow: 0 6px 18px rgba(15,23,42,0.16); }
     body.light-theme .pin-popup .leaflet-popup-close-button { color: #64748b !important; }
+    .tdc-stats.cols-4 { grid-template-columns: repeat(2, 1fr); }
+    .up-pills-row { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; margin-bottom: 6px; }
+    .up-inc { color: #34d399; font-weight: 600; }
+    body.light-theme .up-inc { color: #047857; }
   </style>
 </head>
 <body>
@@ -261,6 +265,13 @@
         <button type="button" class="up-pill active" data-pop="1000">1,000+</button>
         <button type="button" class="up-pill" data-pop="2500">2,500+</button>
         <button type="button" class="up-pill" data-pop="5000">5,000+</button>
+      </div>
+      <div class="up-pills-row" role="group" aria-label="Minimum median income">
+        <span class="up-pills-lbl">Min inc:</span>
+        <button type="button" class="up-pill up-inc-pill active" data-inc="0">Any</button>
+        <button type="button" class="up-pill up-inc-pill" data-inc="50000">$50k+</button>
+        <button type="button" class="up-pill up-inc-pill" data-inc="75000">$75k+</button>
+        <button type="button" class="up-pill up-inc-pill" data-inc="100000">$100k+</button>
       </div>
       <div id="up-list" class="up-list"></div>
     </div>
@@ -311,7 +322,7 @@
       var countyCache = {};
       var activeCounty = "all_tampa_bay";
       var activeCategory = "all";
-      var minPop = 1000;
+      var minPop = 1000, minIncome = 0;
       var selectedFeature = null;
       var highlightedLayer = null;
       map.on("baselayerchange", function(e) {
@@ -431,6 +442,7 @@
 
 
       function fmt(n) { return Number.isInteger(n) ? String(n) : String(Number(n.toFixed(2))); }
+      function fmtIncome(v) { return (v != null && Number(v) > 0) ? "$" + Math.round(Number(v)).toLocaleString() : "N/A"; }
       function escapeHtml(s) {
         return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");
       }
@@ -602,8 +614,9 @@
         document.getElementById("tdc-title").textContent = p.NAMELSAD || ("Tract " + gid);
         document.getElementById("tdc-sub").textContent = (p._countyLabel || cData.county) + " · " + gid + " · " + cat.label;
 
-        var body = '<div class="tdc-stats">' +
+        var body = '<div class="tdc-stats cols-4">' +
           '<div class="tdc-stat"><div class="tdc-stat-val">' + pop.toLocaleString() + '</div><div class="tdc-stat-lbl">Population</div></div>' +
+          '<div class="tdc-stat"><div class="tdc-stat-val">' + fmtIncome(p.median_income) + '</div><div class="tdc-stat-lbl">Med. Income</div></div>' +
           '<div class="tdc-stat"><div class="tdc-stat-val">' + rec[0].toLocaleString() + '</div><div class="tdc-stat-lbl">Count</div></div>' +
           '<div class="tdc-stat"><div class="tdc-stat-val">' + rec[1].toLocaleString() + '</div><div class="tdc-stat-lbl">Per 1k</div></div>' +
         '</div>';
@@ -635,15 +648,17 @@
         var cData = countyCache[activeCounty];
         if (!cData || !tractLayer) return;
         var cat = cData.categories[activeCategory];
-        document.getElementById("up-sub").textContent = cData.county + " · " + cat.label + " · min " + minPop.toLocaleString() + "+";
+        document.getElementById("up-sub").textContent = cData.county + " · " + cat.label + " · pop " + minPop.toLocaleString() + "+" + (minIncome > 0 ? " · $" + (minIncome/1000) + "k+" : "");
         var rows = [];
         tractLayer.eachLayer(function(l) {
           var p = l.feature.properties;
           var pop = Number(p.population || 0);
+          var inc = (p.median_income != null && Number(p.median_income) > 0) ? Number(p.median_income) : null;
           if (pop < minPop) return;
+          if (minIncome > 0 && (inc === null || inc < minIncome)) return;
           var gid = String(p.GEOID);
           var rec = cat.data[gid] || [0, 0];
-          rows.push({ gid: gid, name: p.NAMELSAD || ("Tract " + gid), county: (p._countyLabel || "").replace(" County", ""), pop: pop, count: rec[0], score: rec[1], feature: l.feature, layer: l });
+          rows.push({ gid: gid, name: p.NAMELSAD || ("Tract " + gid), county: (p._countyLabel || "").replace(" County", ""), pop: pop, inc: inc, count: rec[0], score: rec[1], feature: l.feature, layer: l });
         });
         rows.sort(function(a, b) { return a.score !== b.score ? a.score - b.score : b.pop - a.pop; });
         var top = rows.slice(0, 10);
@@ -656,7 +671,7 @@
           return '<button type="button" class="up-row" data-idx="' + i + '">' +
             '<span class="up-rank">#' + (i + 1) + '</span>' +
             '<span class="up-info"><span class="up-name">' + escapeHtml(it.name) + '</span><br>' +
-            '<span class="up-meta">' + (activeCounty === "all_tampa_bay" && it.county ? escapeHtml(it.county) + ' &middot; ' : '') + 'Pop ' + it.pop.toLocaleString() + ' &middot; ' + it.count + ' found</span></span>' +
+            '<span class="up-meta">' + (activeCounty === "all_tampa_bay" && it.county ? escapeHtml(it.county) + ' &middot; ' : '') + 'Pop ' + it.pop.toLocaleString() + ' &middot; ' + (it.inc ? '<span class="up-inc">' + fmtIncome(it.inc) + '</span>' : 'N/A') + ' &middot; ' + it.count + ' found</span></span>' +
             '<span class="up-score">' + (it.score === 0 ? "0/1k" : it.score.toFixed(2) + "/1k") + '</span></button>';
         }).join("");
         Array.prototype.forEach.call(listEl.querySelectorAll(".up-row"), function(btn) {
@@ -691,7 +706,7 @@
                 '<tr><th>Tract ID:</th><td>' + gid + '</td></tr>' +
                 '<tr><th>Population:</th><td>' + Number(feature.properties.population || 0).toLocaleString() + '</td></tr>' +
                 '<tr><th>' + escapeHtml(cat.label) + ':</th><td>' + rec[0].toLocaleString() + '</td></tr>' +
-                '<tr><th>Score (Per 1k):</th><td>' + rec[1].toLocaleString() + '</td></tr></table>';
+                '<tr><th>Median Income:</th><td>' + fmtIncome(feature.properties.median_income) + '</td></tr><tr><th>Score (Per 1k):</th><td>' + rec[1].toLocaleString() + '</td></tr></table>';
             }, { className: "foliumtooltip", sticky: false });
             layer.on("mouseover", function() {
               if (radiusMode || layer === highlightedLayer) return;
@@ -781,10 +796,19 @@
       upToggle.addEventListener("click", function() { setUpOpen(!upPanel.classList.contains("open")); });
       setUpOpen(false);
 
-      Array.prototype.forEach.call(document.querySelectorAll(".up-pill"), function(pill) {
+      Array.prototype.forEach.call(document.querySelectorAll(".up-pill[data-pop]"), function(pill) {
         pill.addEventListener("click", function() {
           minPop = Number(pill.getAttribute("data-pop")) || 1000;
-          Array.prototype.forEach.call(document.querySelectorAll(".up-pill"), function(p) {
+          Array.prototype.forEach.call(document.querySelectorAll(".up-pill[data-pop]"), function(p) {
+            p.classList.toggle("active", p === pill);
+          });
+          renderTopList();
+        });
+      });
+      Array.prototype.forEach.call(document.querySelectorAll(".up-inc-pill"), function(pill) {
+        pill.addEventListener("click", function() {
+          minIncome = Number(pill.getAttribute("data-inc")) || 0;
+          Array.prototype.forEach.call(document.querySelectorAll(".up-inc-pill"), function(p) {
             p.classList.toggle("active", p === pill);
           });
           renderTopList();
