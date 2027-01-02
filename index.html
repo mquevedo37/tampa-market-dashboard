@@ -35,6 +35,13 @@
     }
     .pin-toggle { display: inline-flex; align-items: center; gap: 5px; cursor: pointer; font-weight: 600; color: #f1f5f9; white-space: nowrap; padding-left: 6px; border-left: 1px solid rgba(255,255,255,0.16); }
     .pin-toggle input { accent-color: #38bdf8; cursor: pointer; margin: 0; }
+    .radius-mode, .radius-mode .leaflet-interactive { cursor: crosshair !important; }
+    .pin-toggle.radius-active { color: #38bdf8; }
+    .rc-dist { margin-left: auto; color: #38bdf8; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .rc-item { display: flex; align-items: baseline; gap: 6px; margin: 3px 0; }
+    .rc-item-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .rc-item-cat { color: #94a3b8; font-size: 10px; }
+    .rc-ring-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 3px; vertical-align: middle; }
     .ctrl-bar select:hover, .ctrl-bar select:focus { border-color: #feb24c; }
 
     .underserved-wrap {
@@ -169,6 +176,10 @@
       </select>
     </div>
     <label class="pin-toggle" for="pins-checkbox" title="Show individual business locations"><input type="checkbox" id="pins-checkbox" /><span>Show Pins</span></label>
+    <label class="pin-toggle" for="radius-checkbox" title="Click anywhere on the map to measure 1, 3, and 5 mile competitors">
+      <input type="checkbox" id="radius-checkbox" />
+      <span>Radius Check</span>
+    </label>
   </div>
 
   <div class="underserved-wrap" role="region" aria-label="Top Underserved Areas">
@@ -198,6 +209,13 @@
     <p class="sl-note" id="sl-note">Loading county data…</p>
   </div>
 
+  <div id="radius-card" class="tract-detail-card" role="dialog" aria-label="Radius Check Report">
+    <div class="tdc-header">
+      <div><div class="tdc-title">Radius Check (1 / 3 / 5 mi)</div><div class="tdc-sub" id="rc-sub"></div></div>
+      <button type="button" class="tdc-close" id="rc-close" aria-label="Clear radius check">&times;</button>
+    </div>
+    <div id="rc-body"></div>
+  </div>
   <div id="tract-detail-card" class="tract-detail-card" role="dialog" aria-label="Tract Business Details">
     <div class="tdc-header">
       <div>
@@ -257,6 +275,76 @@
           }
         });
       }
+      
+      var radiusMode = false, radiusPoint = null, radiusLayer = L.layerGroup().addTo(map);
+      function haversineMiles(lat1, lon1, lat2, lon2) {
+        var R = 3958.7613, toRad = Math.PI / 180;
+        var dLat = (lat2 - lat1) * toRad, dLon = (lon2 - lon1) * toRad;
+        var a = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+          Math.cos(lat1 * toRad) * Math.cos(lat2 * toRad) * Math.sin(dLon / 2) * Math.sin(dLon / 2);
+        return 2 * R * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+      }
+      function ensurePinsLoaded(cb) {
+        if (pinsData) { cb(); return; }
+        fetch("pins.json").then(function(r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
+          .then(function(data) { pinsData = data; cb(); })
+          .catch(function() { showError("Could not load pins.json for Radius Check."); });
+      }
+      function clearRadius() {
+        radiusPoint = null; radiusLayer.clearLayers();
+        document.getElementById("radius-card").classList.remove("open");
+      }
+      function renderRadiusReport() {
+        if (!radiusPoint || !pinsData) return;
+        var lat = radiusPoint.lat, lng = radiusPoint.lng;
+        radiusLayer.clearLayers();
+        L.circle([lat, lng], { radius: 8046.72, color: "#38bdf8", weight: 2, fillColor: "#38bdf8", fillOpacity: 0.05, dashArray: "5,5", interactive: false }).addTo(radiusLayer);
+        L.circle([lat, lng], { radius: 4828.03, color: "#f59e0b", weight: 2, fillColor: "#f59e0b", fillOpacity: 0.07, dashArray: "4,4", interactive: false }).addTo(radiusLayer);
+        L.circle([lat, lng], { radius: 1609.34, color: "#22c55e", weight: 2.5, fillColor: "#22c55e", fillOpacity: 0.11, interactive: false }).addTo(radiusLayer);
+        L.circleMarker([lat, lng], { radius: 6, color: "#fff", weight: 2, fillColor: "#38bdf8", fillOpacity: 1, interactive: false }).addTo(radiusLayer);
+        var cats = activeCategory === "all" ? Object.keys(pinsData) : [activeCategory];
+        var c1 = 0, c3 = 0, c5 = 0, nearby = [];
+        cats.forEach(function(ck) {
+          var arr = pinsData[ck] || [], lbl = PIN_LABELS[ck] || ck;
+          for (var i = 0; i < arr.length; i++) {
+            var q = arr[i], d = haversineMiles(lat, lng, q[0], q[1]);
+            if (d <= 5) {
+              c5++; if (d <= 3) c3++; if (d <= 1) c1++;
+              nearby.push({ name: q[2] || ("Unnamed " + lbl), cat: lbl, dist: d });
+            }
+          }
+        });
+        nearby.sort(function(a, b) { return a.dist - b.dist; });
+        var catTitle = activeCategory === "all" ? "All Categories" : (PIN_LABELS[activeCategory] || activeCategory);
+        document.getElementById("rc-sub").textContent = catTitle + " · " + lat.toFixed(4) + ", " + lng.toFixed(4);
+        var body = '<div class="tdc-stats">' +
+          '<div class="tdc-stat"><div class="tdc-stat-val"><span class="rc-ring-dot" style="background:#22c55e"></span>' + c1.toLocaleString() + '</div><div class="tdc-stat-lbl">1 mi</div></div>' +
+          '<div class="tdc-stat"><div class="tdc-stat-val"><span class="rc-ring-dot" style="background:#f59e0b"></span>' + c3.toLocaleString() + '</div><div class="tdc-stat-lbl">3 mi</div></div>' +
+          '<div class="tdc-stat"><div class="tdc-stat-val"><span class="rc-ring-dot" style="background:#38bdf8"></span>' + c5.toLocaleString() + '</div><div class="tdc-stat-lbl">5 mi</div></div></div>';
+        if (nearby.length === 0) {
+          body += '<p class="tdc-empty">No ' + escapeHtml(catTitle) + ' mapped within 5 miles — wide-open area!</p>';
+        } else {
+          var shown = nearby.slice(0, 25);
+          body += '<div class="tdc-list-title">Nearest within 5 mi (showing ' + shown.length + ' of ' + nearby.length.toLocaleString() + ')</div>';
+          body += '<div class="tdc-list" style="padding-left:0;">' + shown.map(function(it) {
+            return '<div class="rc-item"><span class="rc-item-name">' + escapeHtml(it.name) +
+              (activeCategory === "all" ? ' <span class="rc-item-cat">· ' + escapeHtml(it.cat) + '</span>' : '') +
+              '</span><span class="rc-dist">' + it.dist.toFixed(1) + ' mi</span></div>';
+          }).join("") + '</div>';
+        }
+        document.getElementById("rc-body").innerHTML = body;
+        document.getElementById("tract-detail-card").classList.remove("open");
+        document.getElementById("radius-card").classList.add("open");
+      }
+      function dropRadiusPin(latlng) {
+        radiusPoint = latlng; clearError();
+        document.getElementById("rc-sub").textContent = "Loading competitor pins…";
+        document.getElementById("radius-card").classList.add("open");
+        document.getElementById("tract-detail-card").classList.remove("open");
+        ensurePinsLoaded(renderRadiusReport);
+      }
+      map.on("click", function(e) { if (!radiusMode) return; dropRadiusPin(e.latlng); });
+
       function togglePins(on) {
         pinsEnabled = on; clearError(); if (!on) { pinsLayer.clearLayers(); return; }
         if (pinsData) { renderPins(); return; } if (pinsLoading) return; pinsLoading = true;
@@ -574,6 +662,13 @@
           });
       }
 
+      document.getElementById("radius-checkbox").addEventListener("change", function(e) {
+        radiusMode = e.target.checked;
+        document.getElementById("map").classList.toggle("radius-mode", radiusMode);
+        e.target.parentNode.classList.toggle("radius-active", radiusMode);
+        if (!radiusMode) clearRadius();
+      });
+      document.getElementById("rc-close").addEventListener("click", clearRadius);
       document.getElementById("pins-checkbox").addEventListener("change", function(e) { togglePins(e.target.checked); });
       document.getElementById("county-select").addEventListener("change", function(e) { loadCounty(e.target.value); });
       document.getElementById("category-select").addEventListener("change", function(e) {
@@ -582,7 +677,7 @@
         updateLegend();
         renderTopList();
         renderPins();
-        if (selectedFeature) renderTractCard(selectedFeature);
+        if (radiusPoint && !document.getElementById("tract-detail-card").classList.contains("open")) renderRadiusReport(); else if (selectedFeature) renderTractCard(selectedFeature);
       });
       document.getElementById("tdc-close").addEventListener("click", function() {
         selectedFeature = null;
