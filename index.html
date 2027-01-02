@@ -258,6 +258,25 @@
     .up-csv-btn:hover { border-color: #feb24c; color: #fff; }
     body.light-theme .up-csv-btn { background: rgba(15,23,42,0.05) !important; color: #0f172a !important; border-color: rgba(15,23,42,0.18) !important; }
     body.light-theme .up-csv-btn:hover { border-color: #d97706 !important; color: #92400e !important; }
+    .search-group { display: inline-flex; align-items: center; gap: 4px; padding-left: 6px; border-left: 1px solid rgba(255,255,255,0.16); }
+    .search-input {
+      width: 148px; background: rgba(30,36,46,0.95); color: #f8fafc;
+      border: 1px solid rgba(255,255,255,0.22); border-radius: 6px;
+      padding: 4px 8px; font-size: 12px; outline: none;
+    }
+    .search-input::placeholder { color: #94a3b8; }
+    .search-input:focus { border-color: #38bdf8; }
+    .search-btn {
+      background: rgba(255,255,255,0.08); color: #f1f5f9;
+      border: 1px solid rgba(255,255,255,0.20); border-radius: 6px;
+      padding: 4px 8px; font-size: 12px; font-weight: 600; cursor: pointer;
+    }
+    .search-btn:hover { border-color: #38bdf8; color: #fff; }
+    body.light-theme .search-group { border-left-color: rgba(15,23,42,0.15) !important; }
+    body.light-theme .search-input { background: #f8fafc !important; color: #0f172a !important; border-color: rgba(15,23,42,0.20) !important; }
+    body.light-theme .search-input::placeholder { color: #64748b !important; }
+    body.light-theme .search-btn { background: rgba(15,23,42,0.05) !important; color: #0f172a !important; border-color: rgba(15,23,42,0.18) !important; }
+    body.light-theme .search-btn:hover { border-color: #0284c7 !important; color: #0284c7 !important; }
   </style>
 </head>
 <body>
@@ -285,6 +304,10 @@
       <input type="checkbox" id="radius-checkbox" />
       <span>Radius Check</span>
     </label>
+    <div class="search-group">
+      <input type="text" id="zip-search-input" class="search-input" placeholder="ZIP or neighborhood" aria-label="Search ZIP code or neighborhood" />
+      <button type="button" id="zip-search-btn" class="search-btn" title="Search Tampa Bay">Go</button>
+    </div>
   </div>
 
   <div class="left-stack">
@@ -362,8 +385,19 @@
 
       var tractLayer = null;
       var countyCache = {};
-      var activeCounty = "all_tampa_bay";
-      var activeCategory = "all";
+      var urlParams = new URLSearchParams(window.location.search);
+      var VALID_COUNTIES = ["all_tampa_bay", "hillsborough", "pinellas", "pasco"];
+      var initCounty = urlParams.get("county");
+      var activeCounty = (initCounty && VALID_COUNTIES.indexOf(initCounty) !== -1) ? initCounty : "all_tampa_bay";
+      var activeCategory = urlParams.get("cat") || "all";
+      function syncUrl() {
+        try {
+          var u = new URL(window.location.href);
+          u.searchParams.set("county", activeCounty);
+          u.searchParams.set("cat", activeCategory);
+          window.history.replaceState({}, "", u.toString());
+        } catch (e) {}
+      }
       var minPop = 1000, minIncome = 0, lastTopRows = [];
       var selectedFeature = null;
       var highlightedLayer = null;
@@ -813,9 +847,10 @@
       });
       document.getElementById("rc-close").addEventListener("click", clearRadius);
       document.getElementById("pins-checkbox").addEventListener("change", function(e) { togglePins(e.target.checked); });
-      document.getElementById("county-select").addEventListener("change", function(e) { loadCounty(e.target.value); });
+      document.getElementById("county-select").value = activeCounty;
+      document.getElementById("county-select").addEventListener("change", function(e) { loadCounty(e.target.value); syncUrl(); });
       document.getElementById("category-select").addEventListener("change", function(e) {
-        activeCategory = e.target.value;
+        activeCategory = e.target.value; syncUrl();
         if (tractLayer) tractLayer.setStyle(styleForFeature);
         updateLegend();
         renderTopList();
@@ -989,7 +1024,32 @@
           window.print();
         }
       });
-      loadCounty("all_tampa_bay");
+      
+      var searchLayer = L.layerGroup().addTo(map);
+      function runLocationSearch() {
+        var inp = document.getElementById("zip-search-input");
+        var q = (inp && inp.value || "").trim();
+        if (!q) return;
+        clearError();
+        var url = "https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=us&viewbox=-82.90,28.48,-82.05,27.55&bounded=1&q=" + encodeURIComponent(q);
+        fetch(url, { headers: { "Accept": "application/json" } })
+          .then(function(r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
+          .then(function(res) {
+            if (!res || !res.length) { showError('No Tampa Bay match found for "' + q + '".'); return; }
+            var lat = Number(res[0].lat), lon = Number(res[0].lon);
+            var label = res[0].display_name || q;
+            searchLayer.clearLayers();
+            var m = L.circleMarker([lat, lon], { pane: "radiusPane", radius: 7, fillColor: "#38bdf8", color: "#fff", weight: 2, fillOpacity: 0.95 }).addTo(searchLayer);
+            m.bindPopup("<strong>" + escapeHtml(label.split(",").slice(0, 2).join(", ")) + "</strong>", { className: "pin-popup" }).openPopup();
+            map.setView([lat, lon], 13, { animate: true });
+          })
+          .catch(function() { showError("Location search failed — please try again."); });
+      }
+      document.getElementById("zip-search-btn").addEventListener("click", runLocationSearch);
+      document.getElementById("zip-search-input").addEventListener("keydown", function(e) {
+        if (e.key === "Enter") { e.preventDefault(); runLocationSearch(); }
+      });
+      loadCounty(activeCounty);
     })();
   </script>
 </body>
