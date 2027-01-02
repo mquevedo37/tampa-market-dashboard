@@ -213,6 +213,12 @@
     body.light-theme .leaflet-tooltip-bottom.foliumtooltip::before { border-bottom-color: rgba(255,255,255,0.95) !important; }
     body.light-theme .leaflet-tooltip-left.foliumtooltip::before { border-left-color: rgba(255,255,255,0.95) !important; }
     body.light-theme .leaflet-tooltip-right.foliumtooltip::before { border-right-color: rgba(255,255,255,0.95) !important; }
+
+    .pin-popup .leaflet-popup-content-wrapper, .pin-popup .leaflet-popup-tip { background: rgba(18,22,28,0.94) !important; color: #f1f5f9 !important; border: 1px solid rgba(255,255,255,0.18); box-shadow: 0 6px 18px rgba(0,0,0,0.45); }
+    .pin-popup .leaflet-popup-content { margin: 8px 11px; font-size: 12px; line-height: 1.4; }
+    .pin-popup .leaflet-popup-close-button { color: #94a3b8 !important; }
+    body.light-theme .pin-popup .leaflet-popup-content-wrapper, body.light-theme .pin-popup .leaflet-popup-tip { background: rgba(255,255,255,0.96) !important; color: #0f172a !important; border-color: rgba(15,23,42,0.16); box-shadow: 0 6px 18px rgba(15,23,42,0.16); }
+    body.light-theme .pin-popup .leaflet-popup-close-button { color: #64748b !important; }
   </style>
 </head>
 <body>
@@ -321,7 +327,11 @@
         {},
         { position: "topright", collapsed: false }
       ).addTo(map);
-      var pinsData = null, pinsLoading = false, pinsEnabled = false, pinsLayer = L.layerGroup().addTo(map);
+      var pinsData = null, pinsLoading = false, pinsEnabled = false, pinsPane = map.createPane("pinsPane");
+      pinsPane.style.zIndex = 450;
+      var radiusPane = map.createPane("radiusPane");
+      radiusPane.style.zIndex = 460;
+      var pinsLayer = L.layerGroup().addTo(map);
       var PIN_COLORS = { coffee:"#38bdf8", restaurants:"#f59e0b", gyms:"#22c55e", grocery:"#a855f7", salons:"#ec4899", ice_cream:"#f43f5e" };
       var PIN_LABELS = { coffee:"Coffee & Cafes", restaurants:"Restaurants", gyms:"Gyms & Fitness", grocery:"Grocery & Markets", salons:"Barbers & Salons", ice_cream:"Ice Cream Shops" };
       var COUNTY_CODE_TO_KEY = { h:"hillsborough", pi:"pinellas", pa:"pasco" };
@@ -334,9 +344,9 @@
           for (var i = 0; i < arr.length; i++) {
             var p = arr[i];
             if (activeCounty !== "all_tampa_bay" && COUNTY_CODE_TO_KEY[p[3]] !== activeCounty) continue;
-            var marker = L.circleMarker([p[0], p[1]], { radius: activeCategory === "all" ? 3.5 : 4.5, fillColor: col, color: "#fff", weight: 1, opacity: 0.9, fillOpacity: 0.9 });
+            var marker = L.circleMarker([p[0], p[1]], { pane: "pinsPane", radius: activeCategory === "all" ? 3.8 : 5, fillColor: col, color: "#fff", weight: 1.2, opacity: 0.95, fillOpacity: 0.95 });
             var tip = "<strong>" + (p[2] ? escapeHtml(p[2]) : "Unnamed " + escapeHtml(lbl)) + "</strong><br>" + escapeHtml(lbl) + (activeCounty === "all_tampa_bay" && COUNTY_CODE_TO_NAME[p[3]] ? "<br>" + escapeHtml(COUNTY_CODE_TO_NAME[p[3]]) : "");
-            marker.bindTooltip(tip, { className: "foliumtooltip", sticky: false });
+            marker.bindTooltip(tip, { className: "foliumtooltip", sticky: false }); marker.bindPopup(tip, { className: "pin-popup" });
             pinsLayer.addLayer(marker);
           }
         });
@@ -364,10 +374,10 @@
         if (!radiusPoint || !pinsData) return;
         var lat = radiusPoint.lat, lng = radiusPoint.lng;
         radiusLayer.clearLayers();
-        L.circle([lat, lng], { radius: 8046.72, color: "#38bdf8", weight: 2, fillColor: "#38bdf8", fillOpacity: 0.05, dashArray: "5,5", interactive: false }).addTo(radiusLayer);
-        L.circle([lat, lng], { radius: 4828.03, color: "#f59e0b", weight: 2, fillColor: "#f59e0b", fillOpacity: 0.07, dashArray: "4,4", interactive: false }).addTo(radiusLayer);
-        L.circle([lat, lng], { radius: 1609.34, color: "#22c55e", weight: 2.5, fillColor: "#22c55e", fillOpacity: 0.11, interactive: false }).addTo(radiusLayer);
-        L.circleMarker([lat, lng], { radius: 6, color: "#fff", weight: 2, fillColor: "#38bdf8", fillOpacity: 1, interactive: false }).addTo(radiusLayer);
+        L.circle([lat, lng], { pane: "radiusPane", radius: 8046.72, color: "#38bdf8", weight: 2, fillColor: "#38bdf8", fillOpacity: 0.05, dashArray: "5,5", interactive: false }).addTo(radiusLayer);
+        L.circle([lat, lng], { pane: "radiusPane", radius: 4828.03, color: "#f59e0b", weight: 2, fillColor: "#f59e0b", fillOpacity: 0.07, dashArray: "4,4", interactive: false }).addTo(radiusLayer);
+        L.circle([lat, lng], { pane: "radiusPane", radius: 1609.34, color: "#22c55e", weight: 2.5, fillColor: "#22c55e", fillOpacity: 0.11, interactive: false }).addTo(radiusLayer);
+        L.circleMarker([lat, lng], { pane: "radiusPane", radius: 6, color: "#fff", weight: 2, fillColor: "#38bdf8", fillOpacity: 1, interactive: false }).addTo(radiusLayer);
         var cats = activeCategory === "all" ? Object.keys(pinsData) : [activeCategory];
         var c1 = 0, c3 = 0, c5 = 0, nearby = [];
         cats.forEach(function(ck) {
