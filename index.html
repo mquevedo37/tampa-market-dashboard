@@ -769,7 +769,7 @@
         upCaret.innerHTML = open ? "&#9662;" : "&#9656;";
       }
       upToggle.addEventListener("click", function() { setUpOpen(!upPanel.classList.contains("open")); });
-      setUpOpen(window.innerWidth >= 1024 && window.innerHeight >= 760);
+      setUpOpen(false);
 
       Array.prototype.forEach.call(document.querySelectorAll(".up-pill"), function(pill) {
         pill.addEventListener("click", function() {
