@@ -249,6 +249,15 @@
     .left-stack > .saturation-legend { width: 288px; box-sizing: border-box; }
     .left-stack > .saturation-legend.collapsed { width: auto; }
     .left-stack > .underserved-wrap .underserved-panel { box-sizing: border-box; }
+    .up-head-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .up-csv-btn {
+      background: rgba(255,255,255,0.08); color: #f1f5f9;
+      border: 1px solid rgba(255,255,255,0.18); border-radius: 6px;
+      padding: 3px 8px; font-size: 10.5px; font-weight: 600; cursor: pointer; white-space: nowrap;
+    }
+    .up-csv-btn:hover { border-color: #feb24c; color: #fff; }
+    body.light-theme .up-csv-btn { background: rgba(15,23,42,0.05) !important; color: #0f172a !important; border-color: rgba(15,23,42,0.18) !important; }
+    body.light-theme .up-csv-btn:hover { border-color: #d97706 !important; color: #92400e !important; }
   </style>
 </head>
 <body>
@@ -285,7 +294,7 @@
       <span>Top Opportunities</span>
     </button>
     <div id="up-panel" class="underserved-panel">
-      <div class="up-title">Top 10 Underserved Tracts</div>
+      <div class="up-head-row"><div class="up-title">Top 10 Underserved Tracts</div><button type="button" id="up-csv-btn" class="up-csv-btn" title="Download current Top 10 as CSV">Export CSV</button></div>
       <div class="up-sub" id="up-sub">Lowest saturation &middot; highest population</div>
       <div class="up-pills">
         <span class="up-pills-lbl">Min pop:</span>
@@ -355,7 +364,7 @@
       var countyCache = {};
       var activeCounty = "all_tampa_bay";
       var activeCategory = "all";
-      var minPop = 1000, minIncome = 0;
+      var minPop = 1000, minIncome = 0, lastTopRows = [];
       var selectedFeature = null;
       var highlightedLayer = null;
       map.on("baselayerchange", function(e) {
@@ -694,7 +703,7 @@
           rows.push({ gid: gid, name: p.NAMELSAD || ("Tract " + gid), county: (p._countyLabel || "").replace(" County", ""), pop: pop, inc: inc, count: rec[0], score: rec[1], feature: l.feature, layer: l });
         });
         rows.sort(function(a, b) { return a.score !== b.score ? a.score - b.score : b.pop - a.pop; });
-        var top = rows.slice(0, 10);
+        var top = rows.slice(0, 10); lastTopRows = top;
         var listEl = document.getElementById("up-list");
         if (!top.length) {
           listEl.innerHTML = '<p class="tdc-note">No tracts meet the minimum population filter.</p>';
@@ -862,6 +871,32 @@
         var el = document.getElementById("sl-updated");
         if (el && m && m.updated_label) el.textContent = "Data updated: " + m.updated_label;
       }).catch(function() {});
+      
+      function csvCell(v) {
+        var s = v == null ? "" : String(v);
+        return /[",\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+      }
+      document.getElementById("up-csv-btn").addEventListener("click", function() {
+        var cData = countyCache[activeCounty];
+        var cat = cData && cData.categories[activeCategory];
+        var catLabel = cat ? cat.label : activeCategory;
+        var lines = ["Rank,County,Tract,GEOID,Population,Median_Income,Category,Count,Per_1k"];
+        lastTopRows.forEach(function(it, i) {
+          var countyName = it.county || (cData ? cData.county.replace(" County", "") : activeCounty);
+          lines.push([
+            i + 1, countyName, it.name, it.gid, it.pop,
+            it.inc != null ? Math.round(it.inc) : "",
+            catLabel, it.count, it.score
+          ].map(csvCell).join(","));
+        });
+        var blob = new Blob([lines.join("\r\n")], { type: "text/csv;charset=utf-8;" });
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement("a");
+        a.href = url;
+        a.download = "tampa-bay-top-10-" + activeCounty.replace(/_/g, "-") + "-" + activeCategory.replace(/_/g, "-") + ".csv";
+        document.body.appendChild(a); a.click(); document.body.removeChild(a);
+        setTimeout(function() { URL.revokeObjectURL(url); }, 1000);
+      });
       loadCounty("all_tampa_bay");
     })();
   </script>
