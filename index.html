@@ -235,6 +235,20 @@
     .sl-toggle:hover { color: #feb24c; }
     body.light-theme .sl-toggle { color: #0f172a !important; }
     body.light-theme .sl-toggle:hover { color: #d97706 !important; }
+    .left-stack {
+      position: fixed; top: 64px; left: 56px; z-index: 1001;
+      display: flex; flex-direction: column; align-items: flex-start; gap: 8px;
+      max-height: calc(100vh - 80px); max-width: calc(100vw - 72px);
+      overflow-y: auto; pointer-events: none; padding-bottom: 4px;
+    }
+    .left-stack > .underserved-wrap,
+    .left-stack > .saturation-legend {
+      position: static !important; top: auto !important; bottom: auto !important; left: auto !important;
+      pointer-events: auto;
+    }
+    .left-stack > .saturation-legend { width: 288px; box-sizing: border-box; }
+    .left-stack > .saturation-legend.collapsed { width: auto; }
+    .left-stack > .underserved-wrap .underserved-panel { box-sizing: border-box; }
   </style>
 </head>
 <body>
@@ -264,6 +278,7 @@
     </label>
   </div>
 
+  <div class="left-stack">
   <div class="underserved-wrap" role="region" aria-label="Top Underserved Areas">
     <button type="button" id="up-toggle" class="underserved-toggle" aria-expanded="false" aria-controls="up-panel">
       <span id="up-caret">&#9656;</span>
@@ -301,6 +316,7 @@
       <p class="sl-note" id="sl-note">Loading county data…</p>
       <p class="sl-note" id="sl-updated" style="border-top:none;padding-top:2px;margin-top:0;font-size:10px;opacity:0.85;"></p>
     </div>
+  </div>
   </div>
 
   <div id="radius-card" class="tract-detail-card" role="dialog" aria-label="Radius Check Report">
