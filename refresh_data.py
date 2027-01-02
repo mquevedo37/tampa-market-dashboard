@@ -241,6 +241,39 @@ def rebuild_all_category(county_doc):
     }
 
 
+
+INCOME_BASE = "https://services.arcgis.com/P3ePLMYs2RVChkJx/arcgis/rest/services/ACS_Median_Income_by_Race_and_Age_Selp_Emp_Boundaries/FeatureServer/2/query"
+COUNTY_FIPS = {"hillsborough": "12057", "pinellas": "12103", "pasco": "12101"}
+
+
+def fetch_county_income(prefix):
+    out, offset = {}, 0
+    while True:
+        params = urllib.parse.urlencode({
+            "where": f"GEOID LIKE '{prefix}%'",
+            "outFields": "GEOID,B19049_001E",
+            "returnGeometry": "false",
+            "resultOffset": offset,
+            "resultRecordCount": 50,
+            "f": "json",
+        })
+        req = urllib.request.Request(f"{INCOME_BASE}?{params}", headers={"User-Agent": USER_AGENT})
+        with urllib.request.urlopen(req, timeout=30) as resp:
+            data = json.loads(resp.read().decode("utf-8"))
+        feats = data.get("features", [])
+        if not feats:
+            break
+        for f in feats:
+            attrs = f.get("attributes") or {}
+            gid, val = str(attrs.get("GEOID", "")), attrs.get("B19049_001E")
+            if val is not None and float(val) > 0:
+                out[gid] = int(round(float(val)))
+        if not data.get("exceededTransferLimit") and len(feats) < 50:
+            break
+        offset += len(feats)
+    return out
+
+
 def main():
     counties = {k: json.loads(Path(f"{k}.json").read_text(encoding="utf-8")) for k in COUNTY_CODES}
     pins_path = Path("pins.json")
@@ -318,6 +351,22 @@ def main():
             }
         print(f"  Matched {len(cat_pins)} pins across Tampa Bay")
         time.sleep(2.0)
+
+
+    for key, prefix in COUNTY_FIPS.items():
+        print(f"Refreshing median_income for {key}...")
+        try:
+            inc = fetch_county_income(prefix)
+            feats = counties[key]["geojson"]["features"]
+            updated = 0
+            for f in feats:
+                gid = str(f["properties"]["GEOID"])
+                if gid in inc:
+                    f["properties"]["median_income"] = inc[gid]
+                    updated += 1
+            print(f"  Refreshed median_income: {updated}/{len(feats)} tracts")
+        except Exception as err:
+            print(f"  WARNING: keeping existing median_income for {key} ({err})")
 
     grand_total = 0
     for key in COUNTY_CODES:
