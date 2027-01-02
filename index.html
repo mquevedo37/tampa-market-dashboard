@@ -154,6 +154,7 @@
     <div class="ctrl-group">
       <label for="county-select">County:</label>
       <select id="county-select">
+        <option value="all_tampa_bay" selected>All Tampa Bay</option>
         <option value="hillsborough">Hillsborough County</option>
         <option value="pinellas">Pinellas County</option>
         <option value="pasco">Pasco County</option>
@@ -221,7 +222,7 @@
 
       var tractLayer = null;
       var countyCache = {};
-      var activeCounty = "hillsborough";
+      var activeCounty = "all_tampa_bay";
       var activeCategory = "all";
       var minPop = 1000;
       var selectedFeature = null;
@@ -244,6 +245,98 @@
         b.classList.add("show");
       }
       function clearError() { document.getElementById("status-banner").classList.remove("show"); }
+      var SINGLE_COUNTIES = ["hillsborough", "pinellas", "pasco"];
+      function niceBreak(val) {
+        if (val <= 0.15) return Math.round(Math.max(0.05, val) * 100) / 100;
+        if (val <= 0.6) return Math.round(val * 20) / 20;
+        if (val <= 2.5) return Math.round(val * 4) / 4;
+        if (val <= 10) return Math.round(val * 2) / 2;
+        return Math.round(val);
+      }
+      function computeBreaks(scores) {
+        var nz = scores.filter(function(v) { return v > 0; }).sort(function(a, b) { return a - b; });
+        if (nz.length < 6) return [0.25, 0.5, 1.0, 2.0];
+        function pct(p) {
+          var idx = (p / 100) * (nz.length - 1);
+          var lo = Math.floor(idx), hi = Math.ceil(idx);
+          return nz[lo] * (1 - (idx - lo)) + nz[hi] * (idx - lo);
+        }
+        var breaks = [];
+        [25, 50, 75, 92].forEach(function(p) {
+          var b = niceBreak(pct(p));
+          if (breaks.length && b <= breaks[breaks.length - 1]) {
+            var step = breaks[breaks.length - 1] < 1 ? 0.1 : (breaks[breaks.length - 1] < 5 ? 0.5 : 1);
+            b = Math.round((breaks[breaks.length - 1] + step) * 100) / 100;
+          }
+          breaks.push(b);
+        });
+        return breaks;
+      }
+      function bucketCounts(scores, br) {
+        var c = [0, 0, 0, 0, 0, 0];
+        scores.forEach(function(v) {
+          if (v === 0) c[0]++;
+          else if (v < br[0]) c[1]++;
+          else if (v < br[1]) c[2]++;
+          else if (v < br[2]) c[3]++;
+          else if (v < br[3]) c[4]++;
+          else c[5]++;
+        });
+        return c;
+      }
+      function mergeTampaBay(parts) {
+        var features = [], catOrder = [], catMeta = {};
+        parts.forEach(function(part) {
+          Object.keys(part.categories || {}).forEach(function(k) {
+            if (!catMeta[k]) { catOrder.push(k); catMeta[k] = part.categories[k].label; }
+          });
+          (part.geojson && part.geojson.features || []).forEach(function(f) {
+            var props = Object.assign({}, f.properties, { _countyLabel: part.county });
+            features.push({ type: "Feature", properties: props, geometry: f.geometry });
+          });
+        });
+        var categories = {};
+        catOrder.forEach(function(k) {
+          var data = {}, names = {}, unnamed = {}, scores = [], total = 0, maxScore = 0;
+          parts.forEach(function(part) {
+            var cat = part.categories && part.categories[k];
+            if (!cat) return;
+            total += Number(cat.total || 0);
+            Object.keys(cat.data || {}).forEach(function(gid) {
+              data[gid] = cat.data[gid];
+              var s = Number((cat.data[gid] || [0, 0])[1] || 0);
+              scores.push(s);
+              if (s > maxScore) maxScore = s;
+            });
+            Object.keys(cat.names || {}).forEach(function(gid) { names[gid] = cat.names[gid]; });
+            Object.keys(cat.unnamed || {}).forEach(function(gid) { unnamed[gid] = cat.unnamed[gid]; });
+          });
+          var breaks = computeBreaks(scores);
+          categories[k] = {
+            label: catMeta[k],
+            breaks: breaks,
+            max: Math.round(maxScore * 10) / 10,
+            total: total,
+            counts: bucketCounts(scores, breaks),
+            data: data,
+            names: names,
+            unnamed: unnamed
+          };
+        });
+        return {
+          county: "All Tampa Bay",
+          fips: "057+103+101",
+          pop_source: (parts[0] && parts[0].pop_source) || "US Census 2020 (POP100)",
+          geojson: { type: "FeatureCollection", features: features },
+          categories: categories
+        };
+      }
+      function fetchCountyJson(key) {
+        if (countyCache[key]) return Promise.resolve(countyCache[key]);
+        return fetch(key + ".json")
+          .then(function(r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
+          .then(function(data) { countyCache[key] = data; return data; });
+      }
 
       function styleForFeature(feature) {
         var cData = countyCache[activeCounty];
@@ -312,7 +405,7 @@
         var pop = Number(p.population || 0);
         var rec = (cat && cat.data && cat.data[gid]) ? cat.data[gid] : [0, 0];
         document.getElementById("tdc-title").textContent = p.NAMELSAD || ("Tract " + gid);
-        document.getElementById("tdc-sub").textContent = cData.county + " · " + gid + " · " + cat.label;
+        document.getElementById("tdc-sub").textContent = (p._countyLabel || cData.county) + " · " + gid + " · " + cat.label;
 
         var body = '<div class="tdc-stats">' +
           '<div class="tdc-stat"><div class="tdc-stat-val">' + pop.toLocaleString() + '</div><div class="tdc-stat-lbl">Population</div></div>' +
@@ -355,7 +448,7 @@
           if (pop < minPop) return;
           var gid = String(p.GEOID);
           var rec = cat.data[gid] || [0, 0];
-          rows.push({ gid: gid, name: p.NAMELSAD || ("Tract " + gid), pop: pop, count: rec[0], score: rec[1], feature: l.feature, layer: l });
+          rows.push({ gid: gid, name: p.NAMELSAD || ("Tract " + gid), county: (p._countyLabel || "").replace(" County", ""), pop: pop, count: rec[0], score: rec[1], feature: l.feature, layer: l });
         });
         rows.sort(function(a, b) { return a.score !== b.score ? a.score - b.score : b.pop - a.pop; });
         var top = rows.slice(0, 10);
@@ -368,7 +461,7 @@
           return '<button type="button" class="up-row" data-idx="' + i + '">' +
             '<span class="up-rank">#' + (i + 1) + '</span>' +
             '<span class="up-info"><span class="up-name">' + escapeHtml(it.name) + '</span><br>' +
-            '<span class="up-meta">Pop ' + it.pop.toLocaleString() + ' &middot; ' + it.count + ' found</span></span>' +
+            '<span class="up-meta">' + (activeCounty === "all_tampa_bay" && it.county ? escapeHtml(it.county) + ' &middot; ' : '') + 'Pop ' + it.pop.toLocaleString() + ' &middot; ' + it.count + ' found</span></span>' +
             '<span class="up-score">' + (it.score === 0 ? "0/1k" : it.score.toFixed(2) + "/1k") + '</span></button>';
         }).join("");
         Array.prototype.forEach.call(listEl.querySelectorAll(".up-row"), function(btn) {
@@ -399,7 +492,7 @@
               var cat = cData.categories[activeCategory];
               var gid = String(feature.properties.GEOID);
               var rec = (cat && cat.data[gid]) ? cat.data[gid] : [0, 0];
-              return '<table>' +
+              return '<table>' + (activeCounty === 'all_tampa_bay' && feature.properties._countyLabel ? '<tr><th>County:</th><td>' + escapeHtml(feature.properties._countyLabel) + '</td></tr>' : '') +
                 '<tr><th>Tract ID:</th><td>' + gid + '</td></tr>' +
                 '<tr><th>Population:</th><td>' + Number(feature.properties.population || 0).toLocaleString() + '</td></tr>' +
                 '<tr><th>' + escapeHtml(cat.label) + ':</th><td>' + rec[0].toLocaleString() + '</td></tr>' +
@@ -415,33 +508,33 @@
         map.fitBounds(tractLayer.getBounds(), { padding: [20, 20] });
       }
 
+      function finishLoad(data) {
+        populateCategories(data); renderCountyLayer(data);
+        updateLegend(); renderTopList(); selectedFeature = null;
+        document.getElementById("tract-detail-card").classList.remove("open");
+      }
       function loadCounty(key) {
-        activeCounty = key;
-        clearError();
-        if (countyCache[key]) {
-          populateCategories(countyCache[key]);
-          renderCountyLayer(countyCache[key]);
-          updateLegend();
-          renderTopList();
-          selectedFeature = null;
-          document.getElementById("tract-detail-card").classList.remove("open");
+        activeCounty = key; clearError();
+        if (countyCache[key]) { finishLoad(countyCache[key]); return; }
+        if (key === "all_tampa_bay") {
+          document.getElementById("sl-note").textContent = "Loading all 3 Tampa Bay counties…";
+          Promise.all(SINGLE_COUNTIES.map(fetchCountyJson))
+            .then(function(parts) {
+              var merged = mergeTampaBay(parts);
+              countyCache[key] = merged;
+              if (activeCounty === key) finishLoad(merged);
+            })
+            .catch(function() {
+              var msg = window.location.protocol === "file:"
+                ? "Local file:// blocked fetch(). Run: python3 -m http.server 8000 — then open http://localhost:8000 (GitHub Pages works natively)."
+                : "Could not load one or more county JSON files.";
+              showError(msg);
+            });
           return;
         }
         document.getElementById("sl-note").textContent = "Loading " + key + " data…";
-        fetch("" + key + ".json")
-          .then(function(r) {
-            if (!r.ok) throw new Error("HTTP " + r.status);
-            return r.json();
-          })
-          .then(function(data) {
-            countyCache[key] = data;
-            populateCategories(data);
-            renderCountyLayer(data);
-            updateLegend();
-            renderTopList();
-            selectedFeature = null;
-            document.getElementById("tract-detail-card").classList.remove("open");
-          })
+        fetchCountyJson(key)
+          .then(function(data) { if (activeCounty === key) finishLoad(data); })
           .catch(function() {
             var msg = window.location.protocol === "file:"
               ? "Local file:// blocked fetch('" + key + ".json'). Run: python3 -m http.server 8000 — then open http://localhost:8000 (GitHub Pages works natively)."
@@ -484,7 +577,7 @@
         });
       });
 
-      loadCounty("hillsborough");
+      loadCounty("all_tampa_bay");
     })();
   </script>
 </body>
