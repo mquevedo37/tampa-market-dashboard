@@ -223,6 +223,18 @@
     .up-pills-row { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; margin-bottom: 6px; }
     .up-inc { color: #34d399; font-weight: 600; }
     body.light-theme .up-inc { color: #047857; }
+    .saturation-legend.collapsed { width: auto; padding: 8px 12px; }
+    .saturation-legend.collapsed #sl-body { display: none; }
+    .sl-toggle {
+      display: flex; align-items: center; gap: 6px; width: 100%;
+      background: transparent; border: none; padding: 0; margin: 0 0 2px;
+      color: #fff; font-size: 13px; font-weight: 700; font-family: inherit;
+      cursor: pointer; text-align: left;
+    }
+    .saturation-legend.collapsed .sl-toggle { margin: 0; }
+    .sl-toggle:hover { color: #feb24c; }
+    body.light-theme .sl-toggle { color: #0f172a !important; }
+    body.light-theme .sl-toggle:hover { color: #d97706 !important; }
   </style>
 </head>
 <body>
@@ -277,13 +289,17 @@
     </div>
   </div>
 
-  <div class="saturation-legend" role="region" aria-label="Market Saturation Legend">
-    <div class="sl-title">Market Saturation</div>
-    <div class="sl-subtitle" id="sl-subtitle">All per 1,000 residents</div>
-    <div class="sl-bar" aria-hidden="true"></div>
-    <div class="sl-ends" id="sl-ends"><span>0 · None</span><span>Moderate</span><span>Saturated</span></div>
-    <div class="sl-rows" id="sl-rows"></div>
-    <p class="sl-note" id="sl-note">Loading county data…</p>
+  <div class="saturation-legend" id="saturation-legend" role="region" aria-label="Market Saturation Legend">
+    <button type="button" class="sl-toggle" id="sl-toggle" aria-expanded="true" aria-controls="sl-body">
+      <span id="sl-caret">&#9662;</span><span>Market Saturation</span>
+    </button>
+    <div id="sl-body">
+      <div class="sl-subtitle" id="sl-subtitle">All per 1,000 residents</div>
+      <div class="sl-bar" aria-hidden="true"></div>
+      <div class="sl-ends" id="sl-ends"><span>0 · None</span><span>Moderate</span><span>Saturated</span></div>
+      <div class="sl-rows" id="sl-rows"></div>
+      <p class="sl-note" id="sl-note">Loading county data…</p>
+    </div>
   </div>
 
   <div id="radius-card" class="tract-detail-card" role="dialog" aria-label="Radius Check Report">
@@ -815,6 +831,15 @@
         });
       });
 
+      
+      var slBox = document.getElementById("saturation-legend"), slToggle = document.getElementById("sl-toggle"), slCaret = document.getElementById("sl-caret");
+      function setSlOpen(open) {
+        slBox.classList.toggle("collapsed", !open);
+        slToggle.setAttribute("aria-expanded", open ? "true" : "false");
+        slCaret.innerHTML = open ? "&#9662;" : "&#9656;";
+      }
+      slToggle.addEventListener("click", function() { setSlOpen(slBox.classList.contains("collapsed")); });
+      setSlOpen(window.innerWidth >= 768);
       loadCounty("all_tampa_bay");
     })();
   </script>
