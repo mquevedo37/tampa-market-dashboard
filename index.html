@@ -299,6 +299,7 @@
       <div class="sl-ends" id="sl-ends"><span>0 · None</span><span>Moderate</span><span>Saturated</span></div>
       <div class="sl-rows" id="sl-rows"></div>
       <p class="sl-note" id="sl-note">Loading county data…</p>
+      <p class="sl-note" id="sl-updated" style="border-top:none;padding-top:2px;margin-top:0;font-size:10px;opacity:0.85;"></p>
     </div>
   </div>
 
@@ -840,6 +841,11 @@
       }
       slToggle.addEventListener("click", function() { setSlOpen(slBox.classList.contains("collapsed")); });
       setSlOpen(window.innerWidth >= 768);
+      
+      fetch("meta.json").then(function(r) { return r.ok ? r.json() : null; }).then(function(m) {
+        var el = document.getElementById("sl-updated");
+        if (el && m && m.updated_label) el.textContent = "Data updated: " + m.updated_label;
+      }).catch(function() {});
       loadCounty("all_tampa_bay");
     })();
   </script>
