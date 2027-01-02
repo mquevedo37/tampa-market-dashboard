@@ -865,7 +865,7 @@
         slCaret.innerHTML = open ? "&#9662;" : "&#9656;";
       }
       slToggle.addEventListener("click", function() { setSlOpen(slBox.classList.contains("collapsed")); });
-      setSlOpen(window.innerWidth >= 768);
+      setSlOpen(false);
       
       fetch("meta.json").then(function(r) { return r.ok ? r.json() : null; }).then(function(m) {
         var el = document.getElementById("sl-updated");
